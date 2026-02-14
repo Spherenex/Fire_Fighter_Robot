@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fire Fighter Dashboard</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="title">
+        <div class="logo">
+          <i class="fas fa-fire-extinguisher"></i>
+        </div>
+        <div>
+          <h1>Fire Fighter Dashboard</h1>
+          <p class="subtitle">Live detection • Manual/Auto control • GPS tracking</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="pill" id="connection-status">
+          <i class="fas fa-circle"></i>
+          <span>Connecting...</span>
+        </div>
+
+        <div class="mini">
+          <div class="mini-label">Last Update</div>
+          <div class="mini-value" id="last-update">--</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT GRID -->
+    <div class="grid">
+
+      <!-- LEFT: VIDEO + STATUS -->
+      <section class="card video-card">
+        <div class="card-head">
+          <h2><i class="fas fa-video"></i> Live Camera Feed</h2>
+          <div class="badges">
+            <span class="badge" id="fire-status">No Fire</span>
+            <span class="badge" id="spray-status">Spray Off</span>
+          </div>
+        </div>
+
+        <div class="video-wrap">
+          <img src="{{ url_for('video_feed') }}" alt="Live Video" />
+          <div class="overlay-alert" id="fire-alert">
+            <i class="fas fa-triangle-exclamation"></i>
+            FIRE DETECTED
+          </div>
+        </div>
+
+        <div class="status-grid">
+          <div class="stat">
+            <div class="stat-label">Mode</div>
+            <div class="stat-value" id="current-mode">Manual</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Direction</div>
+            <div class="stat-value" id="direction-indicator">STOP</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Firebase</div>
+            <div class="stat-value" id="firebase-status">Connecting...</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Obstacle</div>
+            <div class="stat-value" id="obstacle-status">--</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: CONTROLS -->
+      <aside class="right-col">
+
+        <!-- MODE -->
+        <section class="card">
+          <div class="card-head">
+            <h2><i class="fas fa-sliders"></i> Mode</h2>
+          </div>
+
+          <div class="mode-row">
+            <button class="btn mode-btn active" id="manual-btn">
+              <i class="fas fa-hand"></i> Manual
+            </button>
+            <button class="btn mode-btn" id="auto-btn">
+              <i class="fas fa-robot"></i> Auto
+            </button>
+          </div>
+
+          <div class="hint">
+            Controls work only in <b>Manual</b> mode. In <b>Auto</b> mode spray can turn ON automatically.
+          </div>
+        </section>
+
+        <!-- MANUAL CONTROL -->
+        <section class="card">
+          <div class="card-head">
+            <h2><i class="fas fa-gamepad"></i> Manual Controls</h2>
+          </div>
+
+          <div class="pad">
+            <button class="btn pad-btn" id="forward-btn"><i class="fas fa-arrow-up"></i></button>
+
+            <div class="pad-mid">
+              <button class="btn pad-btn" id="left-btn"><i class="fas fa-arrow-left"></i></button>
+              <button class="btn pad-btn stop" id="stop-btn"><i class="fas fa-stop"></i></button>
+              <button class="btn pad-btn" id="right-btn"><i class="fas fa-arrow-right"></i></button>
+            </div>
+
+            <button class="btn pad-btn" id="backward-btn"><i class="fas fa-arrow-down"></i></button>
+          </div>
+
+          <button class="btn spray-btn" id="spray-btn">
+            <i class="fas fa-spray-can"></i> Activate Spray
+          </button>
+
+          <div class="kbd">
+            Keyboard: W/A/S/D or Arrow Keys • Space = Stop
+          </div>
+        </section>
+
+        <!-- LOG -->
+        <section class="card log-card">
+          <div class="card-head">
+            <h2><i class="fas fa-clipboard-list"></i> Activity Log</h2>
+          </div>
+
+          <div class="log" id="log-container">
+            <div class="log-item">
+              <span class="t">--:--:--</span>
+              <span class="m">System initialized</span>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- MAP (FULL WIDTH) -->
+      <section class="card map-card">
+        <div class="card-head">
+          <h2><i class="fas fa-map-location-dot"></i> GPS Tracking</h2>
+          <div class="gps-read">
+            <span><b>Lat:</b> <span id="gps-lat">--</span></span>
+            <span><b>Lng:</b> <span id="gps-lng">--</span></span>
+          </div>
+        </div>
+
+        <!-- Google Maps Widget -->
+        <div class="google-maps-widget">
+          <div class="maps-widget-header">
+            <img src="data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z' fill='%234285F4'/%3E%3C/svg%3E" alt="Google Maps" style="width: 20px; height: 20px; margin-right: 8px;">
+            <span style="font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, sans-serif; color: #1a73e8; font-weight: 400;">Google Maps</span>
+            <span style="font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, sans-serif; color: #ea4335; font-weight: 400; margin-left: 4px;">Widget</span>
+          </div>
+          
+          <div style="height: 350px; border-radius: 8px; overflow: hidden;">
+            <iframe 
+              id="google-map-frame"
+              width="100%" 
+              height="100%" 
+              frameborder="0" 
+              style="border: 0;"
+              src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d15551.516089783313!2d77.59460002041013!3d12.971600282927442!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sin!4v1643723600000!5m2!1sen!2sin"
+              allowfullscreen>
+            </iframe>
+          </div>
+          
+          <div class="maps-widget-footer">
+            <a href="https://www.google.com/maps?q=12.971600,77.594600" target="_blank" id="view-larger-map" style="color: #1a73e8; text-decoration: none; font-size: 13px; font-family: Roboto, sans-serif;">
+              View larger map
+            </a>
+          </div>
+        </div>
+
+        <div class="hint">
+          GPS reads from Firebase node: <b>Fire_Fighter/GPS/lat</b> and <b>Fire_Fighter/GPS/lng</b>.
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- FIRE POPUP -->
+  <div class="popup-overlay" id="popup-overlay">
+    <div class="popup">
+      <div class="popup-icon"><i class="fas fa-fire"></i></div>
+      <h2>FIRE DETECTED!</h2>
+      <p>Fire detected in the monitored area. Take action immediately.</p>
+
+      <div class="popup-actions">
+        <button class="btn gray" onclick="closePopup()">Acknowledge</button>
+        <button class="btn danger" onclick="activateEmergency()">
+          <i class="fas fa-spray-can"></i> Activate Spray
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  
+  <!-- Google Maps API -->
+  <script
+    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCseX7e7t3cWnc5wq5NRkZtWtcnyG0QKD4&callback=initMap"
+    async
+    defer
+  ></script>
+</body>
+</html>
